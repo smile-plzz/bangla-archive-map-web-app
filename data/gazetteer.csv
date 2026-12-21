@@ -1,0 +1,25 @@
+place_id,name_en,name_bn,lat,lng,precision,parent_id,coord_source
+LOC-BD,Bangladesh (national),বাংলাদেশ (জাতীয়),23.8103,90.4125,country,,Pinned at Dhaka; event is national in scope
+LOC-BD-CTG-DIV,Chattogram Division,চট্টগ্রাম বিভাগ,22.9000,91.5000,region,LOC-BD,Approximate division centre
+LOC-BD-CHT,Chittagong Hill Tracts,পার্বত্য চট্টগ্রাম,22.6000,92.2000,region,LOC-BD-CTG-DIV,Mean of three hill-district centroids
+LOC-BD-RAN,Rangamati Hill District,রাঙ্গামাটি পার্বত্য জেলা,22.8300,92.2795,district,LOC-BD-CHT,geoBoundaries ADM2 centroid
+LOC-BD-KHA,Khagrachhari Hill District,খাগড়াছড়ি পার্বত্য জেলা,23.1641,91.9521,district,LOC-BD-CHT,geoBoundaries ADM2 centroid
+LOC-BD-BAN,Bandarban Hill District,বান্দরবান পার্বত্য জেলা,21.8070,92.3638,district,LOC-BD-CHT,geoBoundaries ADM2 centroid
+LOC-BD-CTG,Chattogram District,চট্টগ্রাম জেলা,22.4366,91.8653,district,LOC-BD-CTG-DIV,geoBoundaries ADM2 centroid
+LOC-BD-COX,Cox's Bazar District,কক্সবাজার জেলা,21.4726,92.0709,district,LOC-BD-CTG-DIV,geoBoundaries ADM2 centroid
+LOC-IN,India (national),ভারত (জাতীয়),28.6139,77.2090,country,,Pinned at New Delhi; event is national in scope
+LOC-IN-MIZ,"Mizoram, India","মিজোরাম, ভারত",23.3000,92.8000,region,LOC-IN,Approximate state centre
+LOC-IN-TRI,"Tripura, India","ত্রিপুরা, ভারত",23.7500,91.7500,region,LOC-IN,Approximate state centre
+LOC-IN-ARU,"Arunachal Pradesh, India","অরুণাচল প্রদেশ, ভারত",28.0000,94.5000,region,LOC-IN,Approximate state centre
+LOC-MM,Myanmar (national),মিয়ানমার (জাতীয়),19.7633,96.0785,country,,Pinned at Naypyidaw; event is national in scope
+LOC-MM-CHIN,"Chin State, Myanmar","চিন রাজ্য, মিয়ানমার",22.0000,93.6000,region,LOC-MM,Approximate state centre
+LOC-MM-RAK,"Rakhine State, Myanmar","রাখাইন রাজ্য, মিয়ানমার",20.1000,93.6000,region,LOC-MM,Approximate state centre
+LOC-MM-SAG,"Sagaing Region, Myanmar","সাগাইং অঞ্চল, মিয়ানমার",24.4000,95.4000,region,LOC-MM,Approximate region centre
+LOC-BOB,Bay of Bengal,বঙ্গোপসাগর,20.5000,90.5000,region,,Approximate; northern Bay of Bengal
+PLC-DHK,Dhaka,ঢাকা,23.8103,90.4125,district,LOC-BD,City centre
+PLC-DHK-SANGSAD,Jatiya Sangsad Bhaban,জাতীয় সংসদ ভবন,23.7625,90.3783,site,PLC-DHK,Approximate (±300 m); check before v1.0
+PLC-DHK-OLDSANGSAD,"Old Sangsad Bhaban, Tejgaon","পুরাতন সংসদ ভবন, তেজগাঁও",23.7637,90.3975,site,PLC-DHK,Approximate (±300 m); check before v1.0
+PLC-DHK-SUPREME,Supreme Court of Bangladesh,বাংলাদেশ সুপ্রিম কোর্ট,23.7310,90.4020,site,PLC-DHK,Approximate (±300 m); check before v1.0
+PLC-DHK-JAIL,"Dhaka Central Jail (old, Nazimuddin Road)","ঢাকা কেন্দ্রীয় কারাগার (পুরাতন, নাজিমুদ্দিন রোড)",23.7172,90.3967,site,PLC-DHK,Approximate (±300 m); check before v1.0
+PLC-DHK-DHANMONDI32,"Road 32, Dhanmondi","ধানমন্ডি ৩২ নম্বর সড়ক",23.7516,90.3767,site,PLC-DHK,Approximate (±300 m); check before v1.0
+PLC-DHK-BANGABHABAN,Bangabhaban,বঙ্গভবন,23.7275,90.4205,site,PLC-DHK,Approximate (±300 m); check before v1.0

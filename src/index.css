@@ -1,0 +1,114 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    font-family: 'Inter', 'Noto Sans Bengali', system-ui, sans-serif;
+    background: #f5f3ee;
+    color: #1c1917;
+  }
+  html[lang='bn'] body {
+    font-family: 'Noto Sans Bengali', 'Inter', system-ui, sans-serif;
+  }
+  .font-serif {
+    font-family: 'Source Serif 4', 'Noto Serif Bengali', Georgia, serif;
+  }
+  html[lang='bn'] .font-serif {
+    font-family: 'Noto Serif Bengali', 'Source Serif 4', Georgia, serif;
+  }
+}
+
+@layer components {
+  .app-shell {
+    @apply flex h-full flex-col md:flex-row;
+  }
+  .sidebar {
+    @apply z-20 flex w-full flex-col gap-4 overflow-y-auto border-stone-200 bg-[#fbfaf7] p-4 md:h-full md:w-[360px] md:shrink-0 md:border-r;
+  }
+  .section-h {
+    @apply mb-1 text-xs font-semibold uppercase tracking-wide text-stone-500;
+  }
+  .prose-text {
+    @apply text-[14px] leading-relaxed text-stone-800;
+  }
+  .drawer {
+    @apply absolute inset-y-0 right-0 z-30 w-full max-w-[420px] border-l border-stone-200;
+  }
+}
+
+/* Mobile: sidebar becomes a collapsible sheet above the map. */
+@media (max-width: 767px) {
+  .sidebar {
+    position: absolute;
+    inset: auto 0 0 0;
+    max-height: 70vh;
+    transform: translateY(100%);
+    transition: transform 0.25s ease;
+    border-top-left-radius: 14px;
+    border-top-right-radius: 14px;
+    box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.15);
+  }
+  .sidebar.open {
+    transform: translateY(0);
+  }
+  .app-shell {
+    position: relative;
+  }
+  .drawer {
+    max-width: none;
+  }
+}
+
+/* Two thumbs over one track. */
+.dual-range input[type='range'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  pointer-events: none;
+  appearance: none;
+  background: transparent;
+}
+.dual-range::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 3px;
+  transform: translateY(-50%);
+  background: #d6d3d1;
+  border-radius: 3px;
+}
+.dual-range input[type='range']::-webkit-slider-thumb {
+  pointer-events: auto;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #991b1b;
+  border: 2px solid white;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+.dual-range input[type='range']::-moz-range-thumb {
+  pointer-events: auto;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #991b1b;
+  border: 2px solid white;
+  cursor: pointer;
+}
+
+.place-tip .maplibregl-popup-content {
+  padding: 3px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 6px;
+}
