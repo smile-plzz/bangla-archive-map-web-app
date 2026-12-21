@@ -107,6 +107,9 @@ export default function App() {
           {langToggle}
         </header>
 
+        {data?.meta.drafts && (
+          <p className="rounded-md border border-dashed border-amber-700 bg-amber-50 p-2 text-xs text-amber-900">{t.ui.draftNote}</p>
+        )}
         {data ? (
           <>
             <Timeline events={preYear} from={state.from} to={state.to} lang={state.lang} onChange={(from, to) => update({ from, to })} />

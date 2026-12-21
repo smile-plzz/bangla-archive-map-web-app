@@ -165,14 +165,15 @@ def load_memory(root: Path, warnings: list[str]) -> tuple[list[dict], dict[str, 
     return events, sources
 
 
-def load_1971_sites(warnings: list[str]) -> tuple[list[dict], dict[str, dict], dict[str, dict]]:
-    """data/1971/sites.csv: hand-curated, reviewed rows only (review_status=approved)."""
+def load_1971_sites(warnings: list[str], include_drafts: bool = False) -> tuple[list[dict], dict[str, dict], dict[str, dict]]:
+    """data/1971/sites.csv: hand-curated; only review_status=approved rows unless include_drafts."""
     path = ROOT / "data/1971/sites.csv"
     if not path.exists():
         return [], {}, {}
     events, sources, places = [], {}, {}
     for r in read_csv(path):
-        if clean(r.get("review_status")) != "approved":
+        status = clean(r.get("review_status"))
+        if status != "approved" and not (include_drafts and status == "draft"):
             continue
         pid = f"PLC-1971-{r['site_id']}"
         places[pid] = {
@@ -180,7 +181,7 @@ def load_1971_sites(warnings: list[str]) -> tuple[list[dict], dict[str, dict], d
             "name": {"en": r["name_en"], "bn": clean(r.get("name_bn")) or r["name_en"]},
             "lat": float(r["lat"]),
             "lng": float(r["lng"]),
-            "precision": clean(r.get("precision")) or "site",
+            "precision": clean(r.get("precision")) or "site",  # site | locality | district
             "parentId": None,
             "coordSource": clean(r.get("coord_source")),
         }
@@ -202,6 +203,7 @@ def load_1971_sites(warnings: list[str]) -> tuple[list[dict], dict[str, dict], d
             "civilianImpact": None,
             "verification": clean(r["verification"]),
             "sourceIds": [sid],
+            **({"draft": True} if status == "draft" else {}),
         })
     return events, sources, places
 
@@ -234,13 +236,15 @@ def main() -> int:
     ap.add_argument("--cht", type=Path, default=DEFAULT_CHT)
     ap.add_argument("--memory1971", type=Path, default=DEFAULT_MEM)
     ap.add_argument("--strict", action="store_true", help="exit non-zero on any error")
+    ap.add_argument("--include-drafts", action="store_true",
+                    help="local preview only: include 1971 rows with review_status=draft (never commit this output)")
     args = ap.parse_args()
 
     warnings: list[str] = []
     places = load_places()
     cht_events, cht_sources = load_cht(args.cht, warnings)
     mem_events, mem_sources = load_memory(args.memory1971, warnings)
-    s71_events, s71_sources, s71_places = load_1971_sites(warnings)
+    s71_events, s71_sources, s71_places = load_1971_sites(warnings, args.include_drafts)
     places.update(s71_places)
 
     events = cht_events + mem_events + s71_events
@@ -255,6 +259,7 @@ def main() -> int:
     out = ROOT / "public/data"
     out.mkdir(parents=True, exist_ok=True)
     meta = {
+        "drafts": args.include_drafts,
         "counts": {"cht": len(cht_events), "memory": len(mem_events), "1971": len(s71_events),
                    "places": len(used_places), "sources": len(sources)},
         "sourceRepos": {

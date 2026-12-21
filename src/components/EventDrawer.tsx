@@ -71,6 +71,11 @@ function EventDetail({ e, place, sources, lang }: { e: ArchiveEvent; place: Plac
           </span>
           <VerificationBadge e={e} lang={lang} />
           <span className="rounded-full bg-stone-200 px-2 py-0.5 text-stone-700">{typeLabel(e.type, lang)}</span>
+          {e.draft && (
+            <span title={t.ui.draftNote} className="rounded-full border border-dashed border-amber-700 px-2 py-0.5 font-semibold text-amber-800">
+              {t.ui.draft}
+            </span>
+          )}
         </div>
         <h2 className="font-serif text-xl font-semibold leading-snug text-stone-900">{title.text}</h2>
         <p className="text-sm font-medium tabular-nums text-stone-600">{formatEventDate(e, lang)}</p>

@@ -6,6 +6,7 @@ import type { ArchiveEvent, Place } from '../types/archive';
 import events from '../../public/data/events.json';
 import placeList from '../../public/data/places.json';
 import sources from '../../public/data/sources.json';
+import meta from '../../public/data/meta.json';
 
 function ev(p: Partial<ArchiveEvent>): ArchiveEvent {
   return {
@@ -110,6 +111,10 @@ describe('built data', () => {
       expect(a, e.id).toBeGreaterThanOrEqual(MIN_YEAR);
       expect(b, e.id).toBeLessThanOrEqual(MAX_YEAR);
     }
+  });
+  it('committed data contains no unreviewed drafts (rebuild without --include-drafts)', () => {
+    expect((meta as { drafts?: boolean }).drafts ?? false).toBe(false);
+    expect(all.filter((e) => e.draft).map((e) => e.id)).toEqual([]);
   });
   it('ids are unique', () => {
     expect(new Set(all.map((e) => e.id)).size).toBe(all.length);

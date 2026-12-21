@@ -18,7 +18,7 @@ export const VERIFICATIONS: Verification[] = [
 ];
 
 export type DatePrecision = 'day' | 'month' | 'year' | 'range';
-export type PlacePrecision = 'site' | 'district' | 'region' | 'country';
+export type PlacePrecision = 'site' | 'locality' | 'district' | 'region' | 'country';
 
 export interface Localized {
   en: string;
@@ -48,6 +48,8 @@ export interface ArchiveEvent {
   sourceIds: string[];
   actors?: Actor[];
   period?: string | null;
+  /** Unreviewed row, present only in local --include-drafts builds. */
+  draft?: boolean;
 }
 
 export interface Place {
@@ -70,6 +72,7 @@ export interface Source {
 }
 
 export interface ArchiveMeta {
+  drafts?: boolean;
   counts: Record<string, number>;
   sourceRepos: Record<string, string>;
 }

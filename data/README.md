@@ -49,7 +49,17 @@ District centroids are computed from the geoBoundaries ADM2 polygons in `public/
 
 ## 1971 sites (`data/1971/sites.csv`)
 
-Not yet written. Columns: `site_id,title_en,title_bn,name_en,name_bn,type,start,end,precision_date,lat,lng,precision,coord_source,summary_en,competing_accounts,verification,source_title,source_url,review_status`.
+First draft: 29 rows (23 war events, 6 memorials), all `review_status=draft`, so none are published yet.
+Preview them locally with `python scripts/build_data.py --include-drafts` (adds a "Draft" banner and badges);
+rebuild without the flag before committing. A test fails if drafts are committed.
+
+Every draft row cites one Wikipedia article, so all are graded `reported` (or `contested` where the article
+records disagreement). Before approving a row, check it against Banglapedia or a primary/peer-reviewed source
+and replace the source. Coordinates come from OpenStreetMap or Wikipedia (see `coord_source`); where neither
+had the village, the row sits at the district centre with `precision=district`. `precision=locality` means the
+named village or town.
+
+Columns: `site_id,title_en,title_bn,name_en,name_bn,type,start,end,precision_date,lat,lng,precision,coord_source,summary_en,competing_accounts,verification,source_title,source_url,review_status`.
 Each row needs a citable source. Casualty figures are given as a range with the source that states them,
 never as one number. Rows stay out of the build until `review_status=approved`.
 
