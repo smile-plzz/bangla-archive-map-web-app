@@ -20,13 +20,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 HOME = Path.home()
 DEFAULT_CHT = HOME / "bangladesh-mountain-geopolitics-paper"
-DEFAULT_MEM = HOME / ".gemini/antigravity/scratch/politics-of-remembering-1971-paper"
+DEFAULT_MEM = ROOT.parent / "politics-of-remembering-1971-paper"
 
 VERIFICATION = ["verified", "corroborated", "reported", "contested", "disputed_attribution", "unverified"]
 # 1971-memory repo grades sources A/B/C. A = official text located; B = secondary
 # chronology only; C = lead not yet checked. Mapped conservatively.
 GRADE_MAP = {"A": "verified", "B": "reported", "C": "unverified"}
+PLACE_PRECISION = {"site", "locality", "upazila", "district", "region", "country"}
 DATE_RE = re.compile(r"^\d{4}(-\d{2}(-\d{2})?)?$")
+# "SRC-HIST-004, -008" means SRC-HIST-004 and SRC-HIST-008.
+SRC_SHORT_RE = re.compile(r"(SRC-[A-Z]+-)(\d+),\s*-(\d+)")
 SRC_RE = re.compile(r"\[?(SRC-[A-Z0-9-]+)\]?")
 
 
@@ -37,6 +40,18 @@ def read_csv(path: Path) -> list[dict[str, str]]:
 
 def clean(s: str | None) -> str:
     return (s or "").strip()
+
+
+def localized(en: str, bn: str | None) -> dict[str, str]:
+    return {"en": clean(en), **({"bn": clean(bn)} if clean(bn) else {})}
+
+
+def expand_refs(s: str) -> str:
+    """Write shorthand source ids out in full, so every cited source is linked."""
+    prev = None
+    while prev != s:
+        prev, s = s, SRC_SHORT_RE.sub(r"\1\2, \1\3", s)
+    return s
 
 
 def precision_of(start: str, declared: str) -> str:
@@ -89,6 +104,7 @@ def load_cht(root: Path, warnings: list[str]) -> tuple[list[dict], dict[str, dic
         })
     events = []
     for r in read_csv(exports / "events.csv"):
+        r = {k: expand_refs(v or "") for k, v in r.items()}
         text_fields = ["summary", "established_facts", "competing_accounts", "civilian_impact", "state_response", "investigation"]
         refs: list[str] = []
         for fld in text_fields:
@@ -165,47 +181,95 @@ def load_memory(root: Path, warnings: list[str]) -> tuple[list[dict], dict[str, 
     return events, sources
 
 
-def load_1971_sites(warnings: list[str], include_drafts: bool = False) -> tuple[list[dict], dict[str, dict], dict[str, dict]]:
+def load_1971_sites(errors: list[str], include_drafts: bool = False) -> tuple[list[dict], dict[str, dict], dict[str, dict]]:
     """data/1971/sites.csv: hand-curated; only review_status=approved rows unless include_drafts."""
     path = ROOT / "data/1971/sites.csv"
     if not path.exists():
         return [], {}, {}
-    events, sources, places = [], {}, {}
+    sources = {}
+    for r in read_csv(ROOT / "data/1971/sources.csv"):
+        sources[r["source_id"]] = {
+            "id": r["source_id"],
+            "title": clean(r["title"]),
+            "author": clean(r["author"]) or None,
+            "url": clean(r["url"]) or None,
+            "date": None,
+            "type": clean(r["source_type"]) or None,
+        }
+    events, places = [], {}
     for r in read_csv(path):
-        status = clean(r.get("review_status"))
-        if status != "approved" and not (include_drafts and status == "draft"):
-            continue
-        pid = f"PLC-1971-{r['site_id']}"
-        places[pid] = {
-            "id": pid,
-            "name": {"en": r["name_en"], "bn": clean(r.get("name_bn")) or r["name_en"]},
+        status = clean(r["review_status"])
+        eid = f"E71-{r['site_id']}"
+        if status not in {"draft", "approved"}:
+            errors.append(f"{eid}: unknown review_status {status!r}")
+        # Checked for every row, so a draft cannot break the build on the day it is approved.
+        src_ids = [s for s in clean(r["source_ids"]).split(";") if s]
+        if not src_ids:
+            errors.append(f"{eid}: no source_ids")
+        texts = {k: clean(r[k]) for k in ("summary_en", "summary_bn", "competing_accounts", "competing_accounts_bn")}
+        for col, text in texts.items():
+            for tag in SRC_RE.findall(text):
+                if tag not in src_ids:
+                    errors.append(f"{eid}: {col} cites {tag}, which is not in source_ids")
+        for s in src_ids:
+            if s not in sources:
+                errors.append(f"{eid}: source {s} not in data/1971/sources.csv")
+        # Rows at the same spot share a place_id: one marker, several events.
+        place = {
+            "id": r["place_id"],
+            "name": {"en": r["name_en"], "bn": clean(r["name_bn"]) or r["name_en"]},
             "lat": float(r["lat"]),
             "lng": float(r["lng"]),
-            "precision": clean(r.get("precision")) or "site",  # site | locality | district
+            "precision": clean(r["precision"]),
             "parentId": None,
-            "coordSource": clean(r.get("coord_source")),
+            "coordSource": clean(r["coord_source"]),
         }
-        sid = f"S71-{r['site_id']}"
-        sources[sid] = {"id": sid, "title": clean(r["source_title"]), "author": None,
-                        "url": clean(r.get("source_url")) or None, "date": None, "type": None}
+        if place["precision"] not in PLACE_PRECISION:
+            errors.append(f"{eid}: unknown place precision {place['precision']!r}")
+        if places.setdefault(place["id"], place) != place:
+            errors.append(f"{eid}: {place['id']} is described differently in another row")
+        if status != "approved" and not include_drafts:
+            continue
         events.append({
-            "id": f"E71-{r['site_id']}",
+            "id": eid,
             "layer": "1971",
-            "title": {"en": r["title_en"], **({"bn": r["title_bn"]} if clean(r.get("title_bn")) else {})},
+            "title": localized(r["title_en"], r["title_bn"]),
             "type": clean(r["type"]),
             "start": clean(r["start"]),
-            "end": clean(r.get("end")) or None,
-            "precision": precision_of(clean(r["start"]), clean(r.get("precision_date", ""))),
-            "placeId": pid,
-            "summary": {"en": clean(r["summary_en"])},
+            "end": clean(r["end"]) or None,
+            "precision": precision_of(clean(r["start"]), clean(r["precision_date"])),
+            "placeId": place["id"],
+            "summary": localized(texts["summary_en"], texts["summary_bn"]),
             "facts": None,
-            "competingAccounts": clean(r.get("competing_accounts")) or None,
+            "competingAccounts": texts["competing_accounts"] or None,
+            **({"competingAccountsBn": texts["competing_accounts_bn"]} if texts["competing_accounts_bn"] else {}),
             "civilianImpact": None,
             "verification": clean(r["verification"]),
-            "sourceIds": [sid],
+            "sourceIds": src_ids,
             **({"draft": True} if status == "draft" else {}),
         })
     return events, sources, places
+
+
+def apply_bn_titles(events: list[dict], warnings: list[str]) -> None:
+    """Add Bangla titles from data/translations/titles_bn.csv.
+
+    A row is used only while its title_en still equals the event's English title, so a
+    title edited upstream falls back to English instead of showing a stale translation.
+    """
+    rows = {r["event_id"]: r for r in read_csv(ROOT / "data/translations/titles_bn.csv")}
+    for e in events:
+        if "bn" in e["title"]:
+            continue
+        r = rows.get(e["id"])
+        if not r:
+            warnings.append(f"{e['id']}: no Bangla title")
+        elif clean(r["title_en"]) != e["title"]["en"]:
+            warnings.append(f"{e['id']}: Bangla title is stale (English title changed)")
+        else:
+            e["title"]["bn"] = clean(r["title_bn"])
+            if clean(r["review_status"]) != "reviewed":
+                e["bnMachine"] = True
 
 
 def validate(events, places, sources, warnings) -> list[str]:
@@ -241,15 +305,17 @@ def main() -> int:
     args = ap.parse_args()
 
     warnings: list[str] = []
+    errors: list[str] = []
     places = load_places()
     cht_events, cht_sources = load_cht(args.cht, warnings)
     mem_events, mem_sources = load_memory(args.memory1971, warnings)
-    s71_events, s71_sources, s71_places = load_1971_sites(warnings, args.include_drafts)
+    s71_events, s71_sources, s71_places = load_1971_sites(errors, args.include_drafts)
     places.update(s71_places)
 
     events = cht_events + mem_events + s71_events
+    apply_bn_titles(events, warnings)
     all_sources = {**cht_sources, **mem_sources, **s71_sources}
-    errors = validate(events, places, all_sources, warnings)
+    errors += validate(events, places, all_sources, warnings)
 
     used = {s for e in events for s in e["sourceIds"]}
     sources = {k: v for k, v in all_sources.items() if k in used}

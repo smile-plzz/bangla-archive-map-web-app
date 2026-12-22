@@ -18,7 +18,7 @@ export const VERIFICATIONS: Verification[] = [
 ];
 
 export type DatePrecision = 'day' | 'month' | 'year' | 'range';
-export type PlacePrecision = 'site' | 'locality' | 'district' | 'region' | 'country';
+export type PlacePrecision = 'site' | 'locality' | 'upazila' | 'district' | 'region' | 'country';
 
 export interface Localized {
   en: string;
@@ -43,11 +43,14 @@ export interface ArchiveEvent {
   summary: Localized;
   facts: string | null;
   competingAccounts: string | null;
+  competingAccountsBn?: string;
   civilianImpact: string | null;
   verification: Verification;
   sourceIds: string[];
   actors?: Actor[];
   period?: string | null;
+  /** Bangla title is an unreviewed machine translation. */
+  bnMachine?: boolean;
   /** Unreviewed row, present only in local --include-drafts builds. */
   draft?: boolean;
 }

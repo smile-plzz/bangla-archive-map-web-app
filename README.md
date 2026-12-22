@@ -7,7 +7,7 @@ Layers:
 
 - **Chittagong Hill Tracts**: 155 events, 1713 to today, from the CHT geopolitics research project.
 - **Politics of memory**: 20 constitutional, legal and political events that shaped how 1971 is remembered.
-- **1971 Liberation War**: battles, killing fields and memorials. In research; not yet published.
+- **1971 Liberation War**: 29 battles, killing fields and memorials, drafted and sourced; not published until each row is reviewed.
 
 ## Run
 
@@ -24,7 +24,8 @@ Rebuild data after the research repos change:
 python scripts/build_data.py --strict
 ```
 
-See [`data/README.md`](data/README.md) for inputs, verification mapping and how places are located.
+See [`data/README.md`](data/README.md) for inputs, verification mapping, how places are located, and how to review
+1971 rows and Bangla titles.
 
 ## Stack
 

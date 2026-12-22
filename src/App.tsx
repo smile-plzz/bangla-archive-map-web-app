@@ -8,7 +8,7 @@ import { AboutDialog } from './components/AboutDialog';
 import type { ArchiveData, ArchiveEvent, ArchiveMeta, Place, Source } from './types/archive';
 import { parseState, serializeState, type ViewState } from './state/urlState';
 import { bucketByPlace, filterEvents } from './lib/filter';
-import { overlaps } from './lib/dates';
+import { overlaps, toBnDigits } from './lib/dates';
 import { STRINGS } from './i18n/strings';
 
 async function loadData(): Promise<ArchiveData> {
@@ -77,7 +77,7 @@ export default function App() {
   const highlight = state.place ?? event?.placeId ?? null;
 
   if (error) {
-    return <div className="p-8 text-red-800">Could not load data: {error}</div>;
+    return <div className="p-8 text-red-800">{t.ui.loadError}: {error}</div>;
   }
 
   const langToggle = (
@@ -130,7 +130,7 @@ export default function App() {
             </button>
           </>
         ) : (
-          <p className="text-sm text-stone-500">Loading…</p>
+          <p className="text-sm text-stone-500">{t.ui.loading}</p>
         )}
       </aside>
 
@@ -146,7 +146,7 @@ export default function App() {
           onClick={() => setPanelOpen((o) => !o)}
           className="absolute md:hidden left-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-medium shadow-md"
         >
-          <SlidersHorizontal size={15} /> {t.ui.filters} · {visible.length}
+          <SlidersHorizontal size={15} /> {t.ui.filters} · {state.lang === 'bn' ? toBnDigits(visible.length) : visible.length}
         </button>
         {data && (
           <EventDrawer

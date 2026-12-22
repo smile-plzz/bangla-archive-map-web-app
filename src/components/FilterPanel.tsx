@@ -45,7 +45,7 @@ export function FilterPanel({ all, layers, verifications, lang, onLayers, onVeri
                     {t.layers[l]}{' '}
                     <span className="font-normal text-stone-500">({n === 0 ? t.ui.comingSoon : num(n)})</span>
                   </span>
-                  <span className="block text-xs leading-snug text-stone-500">{t.layerNotes[l]}</span>
+                  <span className="block text-xs leading-snug text-stone-500">{l === '1971' && n === 0 ? t.ui.pending1971 : t.layerNotes[l]}</span>
                 </span>
               </label>
             );

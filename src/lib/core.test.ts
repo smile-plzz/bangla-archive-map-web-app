@@ -96,6 +96,17 @@ describe('filter', () => {
   });
 });
 
+describe('source tag formats', () => {
+  const ids = (text: string) =>
+    splitSourceTags(text, ['SRC-A-001', 'SRC-B-002']).map((p) => (typeof p === 'string' ? p : p.ref));
+  it('handles grouped, parenthesised and bare tags', () => {
+    expect(ids('Rejected [SRC-A-001; SRC-B-002].')).toEqual(['Rejected ', 1, 2, '.']);
+    expect(ids('Truce (SRC-B-002).')).toEqual(['Truce ', 2, '.']);
+    expect(ids('1963 per SRC-A-001.')).toEqual(['1963 per ', 1, '.']);
+    expect(ids('Aug 1992 [SRC-A-001 p.39].')).toEqual(['Aug 1992 [', 1, ' p.39].']);
+  });
+});
+
 describe('built data', () => {
   const placeIds = new Set((placeList as Place[]).map((p) => p.id));
   const all = events as ArchiveEvent[];
@@ -115,6 +126,23 @@ describe('built data', () => {
   it('committed data contains no unreviewed drafts (rebuild without --include-drafts)', () => {
     expect((meta as { drafts?: boolean }).drafts ?? false).toBe(false);
     expect(all.filter((e) => e.draft).map((e) => e.id)).toEqual([]);
+  });
+  it('every inline source tag resolves to a listed source', () => {
+    for (const e of all) {
+      for (const text of [e.summary.en, e.summary.bn, e.facts, e.competingAccounts, e.competingAccountsBn, e.civilianImpact]) {
+        for (const p of splitSourceTags(text ?? '', e.sourceIds)) {
+          if (typeof p === 'string') expect(p, e.id).not.toMatch(/SRC-/);
+          else expect(p.ref, `${e.id} ${p.id}`).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+  it('every event has a Bangla title', () => {
+    expect(all.filter((e) => !e.title.bn).map((e) => e.id)).toEqual([]);
+  });
+  it('no two places share the same coordinates (stacked markers cannot be clicked)', () => {
+    const list = (placeList as Place[]).filter((p) => p.precision !== 'country');
+    expect(new Set(list.map((p) => `${p.lat},${p.lng}`)).size).toBe(list.length);
   });
   it('ids are unique', () => {
     expect(new Set(all.map((e) => e.id)).size).toBe(all.length);
