@@ -49,7 +49,7 @@ export interface ArchiveEvent {
   sourceIds: string[];
   actors?: Actor[];
   period?: string | null;
-  /** Bangla title is an unreviewed machine translation. */
+  /** Some Bangla text is an unreviewed machine translation. */
   bnMachine?: boolean;
   /** Unreviewed row, present only in local --include-drafts builds. */
   draft?: boolean;

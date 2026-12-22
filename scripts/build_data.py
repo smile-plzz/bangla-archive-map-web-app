@@ -30,6 +30,8 @@ PLACE_PRECISION = {"site", "locality", "upazila", "district", "region", "country
 DATE_RE = re.compile(r"^\d{4}(-\d{2}(-\d{2})?)?$")
 # "SRC-HIST-004, -008" means SRC-HIST-004 and SRC-HIST-008.
 SRC_SHORT_RE = re.compile(r"(SRC-[A-Z]+-)(\d+),\s*-(\d+)")
+# "SRC-BASE-011 to -015" means all five.
+SRC_RANGE_RE = re.compile(r"(SRC-[A-Z]+-)(\d+) to -(\d+)")
 SRC_RE = re.compile(r"\[?(SRC-[A-Z0-9-]+)\]?")
 
 
@@ -48,6 +50,8 @@ def localized(en: str, bn: str | None) -> dict[str, str]:
 
 def expand_refs(s: str) -> str:
     """Write shorthand source ids out in full, so every cited source is linked."""
+    s = SRC_RANGE_RE.sub(
+        lambda m: ", ".join(f"{m[1]}{n:0{len(m[2])}d}" for n in range(int(m[2]), int(m[3]) + 1)), s)
     prev = None
     while prev != s:
         prev, s = s, SRC_SHORT_RE.sub(r"\1\2, \1\3", s)
@@ -272,6 +276,39 @@ def apply_bn_titles(events: list[dict], warnings: list[str]) -> None:
                 e["bnMachine"] = True
 
 
+def apply_bn_texts(events: list[dict], warnings: list[str], errors: list[str]) -> None:
+    """Add Bangla summaries and competing accounts from data/translations/texts_bn.csv.
+
+    Same staleness rule as titles. Both languages must cite the same sources.
+    """
+    rows = {(r["event_id"], r["field"]): r for r in read_csv(ROOT / "data/translations/texts_bn.csv")}
+    for e in events:
+        if e["layer"] == "1971":  # carries its own Bangla text in sites.csv
+            continue
+        for field, en in (("summary", e["summary"]["en"]), ("competing", e["competingAccounts"])):
+            if not en:
+                continue
+            r = rows.get((e["id"], field))
+            if not r:
+                if re.search(r"[A-Za-z]", SRC_RE.sub("", en)):
+                    warnings.append(f"{e['id']}: no Bangla {field}")
+                    continue
+                bn = en  # source tags only; nothing to translate
+            elif clean(r["text_en"]) != en:
+                warnings.append(f"{e['id']}: Bangla {field} is stale (English text changed)")
+                continue
+            else:
+                bn = clean(r["text_bn"])
+                if sorted(SRC_RE.findall(bn)) != sorted(SRC_RE.findall(en)):
+                    errors.append(f"{e['id']}: Bangla {field} cites different sources from the English")
+                if clean(r["review_status"]) != "reviewed":
+                    e["bnMachine"] = True
+            if field == "summary":
+                e["summary"]["bn"] = bn
+            else:
+                e["competingAccountsBn"] = bn
+
+
 def validate(events, places, sources, warnings) -> list[str]:
     errors = []
     seen = set()
@@ -314,6 +351,7 @@ def main() -> int:
 
     events = cht_events + mem_events + s71_events
     apply_bn_titles(events, warnings)
+    apply_bn_texts(events, warnings, errors)
     all_sources = {**cht_sources, **mem_sources, **s71_sources}
     errors += validate(events, places, all_sources, warnings)
 

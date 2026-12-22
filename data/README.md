@@ -77,12 +77,14 @@ OpenStreetMap and the marker is at the upazila centre or town.
 4. Rebuild with `python scripts/build_data.py --strict` (no `--include-drafts`) and commit. The layer appears on
    the site as soon as one row is approved. A test fails if drafts are committed.
 
-## Bangla titles (`data/translations/titles_bn.csv`)
+## Bangla text (`data/translations/`)
 
-Bangla titles for the CHT and 1971-memory events, translated with AI. Rows marked `machine` show a notice in the
-event panel; set `review_status` to `reviewed` to remove it. If an English title changes upstream, the build ignores
-the old translation, shows the English and prints a `WARN`; update both `title_en` and `title_bn` to fix it.
-Summaries of these two layers are still English only and are marked so in the Bangla view.
+`titles_bn.csv` has Bangla titles and `texts_bn.csv` Bangla summaries and competing accounts for the CHT and
+1971-memory events, translated with AI. Rows marked `machine` show a notice in the
+event panel; set `review_status` to `reviewed` to remove it. If the English changes upstream, the build ignores the
+old translation, shows the English and prints a `WARN`; update both the `_en` and `_bn` columns to fix it. The build
+fails if a Bangla text cites different sources from the English. Established facts, civilian impact and actors are
+still English only and are marked so in the Bangla view.
 
 ## Boundaries
 

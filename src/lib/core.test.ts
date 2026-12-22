@@ -137,8 +137,9 @@ describe('built data', () => {
       }
     }
   });
-  it('every event has a Bangla title', () => {
-    expect(all.filter((e) => !e.title.bn).map((e) => e.id)).toEqual([]);
+  it('every event has a Bangla title, summary and competing account', () => {
+    const missing = all.filter((e) => !e.title.bn || !e.summary.bn || (e.competingAccounts && !e.competingAccountsBn));
+    expect(missing.map((e) => e.id)).toEqual([]);
   });
   it('no two places share the same coordinates (stacked markers cannot be clicked)', () => {
     const list = (placeList as Place[]).filter((p) => p.precision !== 'country');

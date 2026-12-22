@@ -56,7 +56,7 @@ function AboutEn({ meta }: { meta: ArchiveMeta }) {
           </p>
           <h3 className="section-h">Translation</h3>
           <p>
-            Bangla event titles were translated with AI and have not all been reviewed. Where a section has no Bangla
+            Bangla event texts were translated with AI and have not all been reviewed. Where a section has no Bangla
             text yet, the English is shown and marked. If the two differ, rely on the English and its sources.
           </p>
           <h3 className="section-h">Content note</h3>
@@ -121,7 +121,7 @@ function AboutBn({ meta }: { meta: ArchiveMeta }) {
           </p>
           <h3 className="section-h">অনুবাদ</h3>
           <p>
-            ঘটনার বাংলা শিরোনাম এআই দিয়ে অনুবাদ করা; সব এখনো পর্যালোচিত হয়নি। যে অংশের বাংলা নেই, সেখানে ইংরেজি পাঠ দেখানো
+            ঘটনার বাংলা পাঠ এআই দিয়ে অনুবাদ করা; সব এখনো পর্যালোচিত হয়নি। যে অংশের বাংলা নেই, সেখানে ইংরেজি পাঠ দেখানো
             হয় এবং তা উল্লেখ করা থাকে। দুই ভাষায় পার্থক্য থাকলে ইংরেজি পাঠ ও তার সূত্রের ওপর নির্ভর করুন।
           </p>
           <h3 className="section-h">বিষয়বস্তু সম্পর্কে</h3>

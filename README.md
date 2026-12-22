@@ -25,7 +25,7 @@ python scripts/build_data.py --strict
 ```
 
 See [`data/README.md`](data/README.md) for inputs, verification mapping, how places are located, and how to review
-1971 rows and Bangla titles.
+1971 rows and Bangla text.
 
 ## Stack
 
