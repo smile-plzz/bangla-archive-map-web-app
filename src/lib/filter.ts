@@ -44,16 +44,19 @@ export function decadeHistogram(events: ArchiveEvent[], from: number, to: number
   return bins;
 }
 
-/** Replace inline [SRC-...] tags with numbered markers; returns text parts. */
+/**
+ * Replace inline source tags with numbered markers; returns text parts.
+ * Accepts [SRC-A], (SRC-A), groups such as [SRC-A; SRC-B], and bare ids ("1963 per SRC-A").
+ */
 export function splitSourceTags(text: string, order: string[]): (string | { ref: number; id: string })[] {
   const out: (string | { ref: number; id: string })[] = [];
-  const re = /\[(SRC-[A-Z0-9-]+)\]/g;
+  const id = 'SRC(?:-[A-Z0-9]+)+';
+  const re = new RegExp(`[[(](${id}(?:\\s*[;,]\\s*${id})*)[\\])]|(${id})`, 'g');
   let last = 0;
   let m: RegExpExecArray | null;
   while ((m = re.exec(text))) {
     if (m.index > last) out.push(text.slice(last, m.index));
-    const idx = order.indexOf(m[1]);
-    out.push({ ref: idx >= 0 ? idx + 1 : 0, id: m[1] });
+    for (const tag of (m[1] ?? m[2]).split(/\s*[;,]\s*/)) out.push({ ref: order.indexOf(tag) + 1, id: tag });
     last = m.index + m[0].length;
   }
   if (last < text.length) out.push(text.slice(last));

@@ -52,10 +52,21 @@ function pick(l: { en: string; bn?: string }, lang: Lang): { text: string; fallb
   return { text: l.en, fallback: lang === 'bn' };
 }
 
+/** Section heading; marks sections that have no Bangla text yet. */
+function Heading({ text, englishOnly, lang, className = '' }: { text: string; englishOnly?: boolean; lang: Lang; className?: string }) {
+  return (
+    <h3 className={`section-h ${className}`}>
+      {text}
+      {lang === 'bn' && englishOnly && <span className="ml-1.5 font-normal text-stone-400">({STRINGS.bn.ui.englishOnly})</span>}
+    </h3>
+  );
+}
+
 function EventDetail({ e, place, sources, lang }: { e: ArchiveEvent; place: Place | undefined; sources: Record<string, Source>; lang: Lang }) {
   const t = STRINGS[lang];
   const title = pick(e.title, lang);
   const summary = pick(e.summary, lang);
+  const competing = e.competingAccounts ? pick({ en: e.competingAccounts, bn: e.competingAccountsBn }, lang) : null;
   const [copied, setCopied] = useState(false);
   const issueUrl = `${REPO_URL}/issues/new?${new URLSearchParams({
     title: `Error report: ${e.id}`,
@@ -91,13 +102,14 @@ function EventDetail({ e, place, sources, lang }: { e: ArchiveEvent; place: Plac
           </p>
         )}
         {title.fallback && <p className="text-[11px] text-stone-400">{t.ui.englishOnly}</p>}
+        {lang === 'bn' && e.bnMachine && <p className="text-[11px] text-stone-400">{t.ui.machineBn}</p>}
       </header>
 
       <p className="text-[12px] leading-snug text-stone-500">{t.verificationNotes[e.verification]}</p>
 
       {summary.text && (
         <section>
-          <h3 className="section-h">{t.ui.summary}</h3>
+          <Heading text={t.ui.summary} englishOnly={summary.fallback} lang={lang} />
           <p className="prose-text">
             <RichText text={summary.text} order={e.sourceIds} />
           </p>
@@ -105,29 +117,29 @@ function EventDetail({ e, place, sources, lang }: { e: ArchiveEvent; place: Plac
       )}
       {e.period && (
         <section>
-          <h3 className="section-h">{t.ui.period}</h3>
+          <Heading text={t.ui.period} englishOnly lang={lang} />
           <p className="prose-text">{e.period}</p>
         </section>
       )}
       {e.facts && (
         <section>
-          <h3 className="section-h">{t.ui.establishedFacts}</h3>
+          <Heading text={t.ui.establishedFacts} englishOnly lang={lang} />
           <p className="prose-text">
             <RichText text={e.facts} order={e.sourceIds} />
           </p>
         </section>
       )}
-      {e.competingAccounts && (
+      {competing && (
         <section className="rounded-md border-l-4 border-orange-600 bg-orange-50 p-3">
-          <h3 className="section-h text-orange-900">{t.ui.competingAccounts}</h3>
+          <Heading text={t.ui.competingAccounts} englishOnly={competing.fallback} lang={lang} className="text-orange-900" />
           <p className="prose-text">
-            <RichText text={e.competingAccounts} order={e.sourceIds} />
+            <RichText text={competing.text} order={e.sourceIds} />
           </p>
         </section>
       )}
       {e.civilianImpact && (
         <section>
-          <h3 className="section-h">{t.ui.civilianImpact}</h3>
+          <Heading text={t.ui.civilianImpact} englishOnly lang={lang} />
           <p className="prose-text">
             <RichText text={e.civilianImpact} order={e.sourceIds} />
           </p>
@@ -135,7 +147,7 @@ function EventDetail({ e, place, sources, lang }: { e: ArchiveEvent; place: Plac
       )}
       {e.actors && e.actors.length > 0 && (
         <section>
-          <h3 className="section-h">{t.ui.actors}</h3>
+          <Heading text={t.ui.actors} englishOnly lang={lang} />
           <ul className="space-y-1 text-sm">
             {e.actors.map((a, i) => (
               <li key={i}>

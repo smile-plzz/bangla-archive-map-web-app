@@ -44,6 +44,10 @@ interface Dict {
     emptyFilter: string;
     draft: string;
     draftNote: string;
+    pending1971: string;
+    machineBn: string;
+    loading: string;
+    loadError: string;
   };
   presets: { label: string; from: number; to: number }[];
 }
@@ -53,7 +57,7 @@ const en: Dict = {
   tagline: 'Sourced events in Bangladesh history, with their verification shown',
   layers: { '1971': '1971 Liberation War', memory: 'Politics of memory', cht: 'Chittagong Hill Tracts' },
   layerNotes: {
-    '1971': 'Battles, killing fields and memorials of 1971. Being researched; not yet published.',
+    '1971': 'Battles, killing fields and memorials of 1971.',
     memory: 'Constitutional, legal and political turning points that shaped how 1971 is remembered.',
     cht: 'Three centuries of the Hill Tracts: administration, conflict, the 1997 Accord and after.',
   },
@@ -73,10 +77,11 @@ const en: Dict = {
     disputed_attribution: 'The event is established; who was responsible is disputed.',
     unverified: 'A lead that has not yet been checked.',
   },
-  placePrecision: { site: 'Exact site', locality: 'Village / town', district: 'District level', region: 'Region level', country: 'National' },
+  placePrecision: { site: 'Exact site', locality: 'Village / town', upazila: 'Upazila level', district: 'District level', region: 'Region level', country: 'National' },
   placePrecisionNotes: {
     site: 'Marker is at the site (approximate to a few hundred metres).',
     locality: 'Marker is at the village or town the source names, not the exact spot.',
+    upazila: 'The village could not be located on the map data. Marker is at the upazila centre or town.',
     district: 'The source names the district, not a site. Marker is at the district centre.',
     region: 'The source names a region. Marker is at its approximate centre.',
     country: 'National in scope. Marker is at the capital.',
@@ -115,6 +120,10 @@ const en: Dict = {
     emptyFilter: 'No events match these filters.',
     draft: 'Draft',
     draftNote: 'Unreviewed draft. Local preview only; not published.',
+    pending1971: 'Battles, killing fields and memorials of 1971. Under review; not yet published.',
+    machineBn: '',
+    loading: 'Loading…',
+    loadError: 'Could not load data',
   },
   presets: [
     { label: '1947', from: 1940, to: 1950 },
@@ -130,7 +139,7 @@ const bn: Dict = {
   tagline: 'বাংলাদেশের ইতিহাসের সূত্রসহ ঘটনা, যাচাইয়ের মাত্রাসহ',
   layers: { '1971': '১৯৭১ মুক্তিযুদ্ধ', memory: 'স্মৃতির রাজনীতি', cht: 'পার্বত্য চট্টগ্রাম' },
   layerNotes: {
-    '1971': '১৯৭১-এর যুদ্ধক্ষেত্র, বধ্যভূমি ও স্মৃতিসৌধ। গবেষণা চলছে; এখনো প্রকাশিত নয়।',
+    '1971': '১৯৭১-এর যুদ্ধক্ষেত্র, বধ্যভূমি ও স্মৃতিসৌধ।',
     memory: 'যে সাংবিধানিক, আইনি ও রাজনৈতিক মোড় ১৯৭১-এর স্মৃতিকে রূপ দিয়েছে।',
     cht: 'পার্বত্য চট্টগ্রামের তিন শতাব্দী: প্রশাসন, সংঘাত, ১৯৯৭-এর চুক্তি ও তার পর।',
   },
@@ -150,10 +159,11 @@ const bn: Dict = {
     disputed_attribution: 'ঘটনাটি প্রতিষ্ঠিত; দায় কার, তা নিয়ে বিতর্ক আছে।',
     unverified: 'এখনো যাচাই করা হয়নি এমন সূত্র।',
   },
-  placePrecision: { site: 'নির্দিষ্ট স্থান', locality: 'গ্রাম / শহর', district: 'জেলা পর্যায়', region: 'অঞ্চল পর্যায়', country: 'জাতীয়' },
+  placePrecision: { site: 'নির্দিষ্ট স্থান', locality: 'গ্রাম / শহর', upazila: 'উপজেলা পর্যায়', district: 'জেলা পর্যায়', region: 'অঞ্চল পর্যায়', country: 'জাতীয়' },
   placePrecisionNotes: {
     site: 'চিহ্নটি স্থানেই (কয়েকশো মিটার পর্যন্ত আনুমানিক)।',
     locality: 'চিহ্নটি সূত্রে উল্লিখিত গ্রাম বা শহরে, নির্দিষ্ট স্থানে নয়।',
+    upazila: 'মানচিত্রের তথ্যে গ্রামটি পাওয়া যায়নি। চিহ্নটি উপজেলার কেন্দ্রে বা সদরে।',
     district: 'সূত্রে জেলার নাম আছে, নির্দিষ্ট স্থান নয়। চিহ্নটি জেলার কেন্দ্রে।',
     region: 'সূত্রে অঞ্চলের নাম আছে। চিহ্নটি আনুমানিক কেন্দ্রে।',
     country: 'জাতীয় পর্যায়ের ঘটনা। চিহ্নটি রাজধানীতে।',
@@ -174,6 +184,27 @@ const bn: Dict = {
     election: 'নির্বাচন',
     judicial_review: 'বিচারিক পর্যালোচনা',
     memorial: 'স্মৃতিস্তম্ভ',
+    administrative_period: 'প্রশাসনিক পর্ব',
+    administrative_transition: 'প্রশাসনিক পরিবর্তন',
+    armed_clash: 'সশস্ত্র সংঘর্ষ',
+    armed_incident: 'সশস্ত্র ঘটনা',
+    arrest: 'গ্রেপ্তার',
+    border_spillover: 'সীমান্তে প্রভাব',
+    ceasefire: 'যুদ্ধবিরতি',
+    commemorative_policy: 'স্মরণনীতি',
+    community_statement: 'সম্প্রদায়ের বিবৃতি',
+    diplomatic_statement: 'কূটনৈতিক বিবৃতি',
+    displacement: 'বাস্তুচ্যুতি',
+    economic_disruption: 'অর্থনৈতিক বিঘ্ন',
+    negotiation: 'আলোচনা',
+    offensive: 'সামরিক অভিযান',
+    parliamentary_transition: 'সংসদীয় পরিবর্তন',
+    policy_dispute: 'নীতিগত বিরোধ',
+    political_transition: 'রাজনৈতিক পালাবদল',
+    political_violence: 'রাজনৈতিক সহিংসতা',
+    protest: 'প্রতিবাদ',
+    statement: 'বিবৃতি',
+    territorial_change: 'ভূখণ্ডগত পরিবর্তন',
   },
   ui: {
     filters: 'ফিল্টার',
@@ -208,6 +239,10 @@ const bn: Dict = {
     emptyFilter: 'এই ফিল্টারে কোনো ঘটনা নেই।',
     draft: 'খসড়া',
     draftNote: 'পর্যালোচনা হয়নি এমন খসড়া। শুধু স্থানীয় প্রিভিউ; প্রকাশিত নয়।',
+    pending1971: '১৯৭১-এর যুদ্ধক্ষেত্র, বধ্যভূমি ও স্মৃতিসৌধ। পর্যালোচনা চলছে; এখনো প্রকাশিত নয়।',
+    machineBn: 'বাংলা অনুবাদ এআই দিয়ে করা; এখনো পর্যালোচিত নয়।',
+    loading: 'লোড হচ্ছে…',
+    loadError: 'তথ্য লোড করা যায়নি',
   },
   presets: [
     { label: '১৯৪৭', from: 1940, to: 1950 },
