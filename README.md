@@ -3,6 +3,8 @@
 An interactive map and timeline of sourced events in Bangladesh history, in English and Bangla.
 Every event shows its verification grade, and competing accounts are shown next to the main account.
 
+Live: https://bangla-archive-map-web-app.vercel.app
+
 Layers:
 
 - **Chittagong Hill Tracts**: 155 events, 1713 to today, from the CHT geopolitics research project.
@@ -38,6 +40,7 @@ URL state is shareable: `?from=1975&to=1997&layers=cht&place=LOC-BD-RAN&event=EV
 
 The underlying research was compiled with AI-assisted tools and audited against its sources, but has not had
 independent expert review yet. Most events are located at district or region level and are marked as such.
+Bangla event texts were translated with AI and have not been reviewed yet; the site says so on each one.
 Report errors via GitHub issues with the event ID and a source.
 
 ## Licence
